@@ -124,7 +124,7 @@ function computeVolumeMetrics(messages: ParsedMessage[]) {
   for (const msg of messages) {
     const date = msg.timestamp;
     const monthKey = format(date, 'yyyy-MM');
-    const weekKey = format(date, 'yyyy-"W"ww');
+    const weekKey = format(date, "yyyy-'W'ww");
     const dayKey = format(date, 'yyyy-MM-dd');
     const dayOfWeek = date.getDay();
     const hour = date.getHours();

@@ -31,15 +31,15 @@ const ENGLISH_MONTHS = [
 // Some versions: DD/MM/YYYY, HH:MM - Name: Message (no brackets)
 
 const PATTERNS = {
-  // Standard Indonesian format with brackets
-  id_bracketed: /^\[(\d{1,2}\/\d{1,2}\/\d{4}),\s*(\d{1,2}:\d{2}:\d{2})\]\s+([^:]+):\s*(.*)$/,
-  // Standard English format with brackets
-  en_bracketed: /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*(\d{1,2}:\d{2}:\d{2}\s*[AP]M)\]\s+([^:]+):\s*(.*)$/,
-  // No brackets, dash separator (common in newer exports)
-  no_brackets_dash: /^(\d{1,2}\/\d{1,2}\/\d{4}),\s*(\d{1,2}:\d{2})\s*-\s*([^:]+):\s*(.*)$/,
+  // Bracketed format with optional seconds and optional AM/PM (supports DD/MM/YY(YY) & MM/DD/YY(YY))
+  bracketed_ampm: /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*(\d{1,2}:\d{2}(?::\d{2})?\s*[AP]M)\]\s+([^:]+):\s*(.*)$/i,
+  // Bracketed 24h format (Indonesian / 24h)
+  id_bracketed: /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*(\d{1,2}:\d{2}(?::\d{2})?)\]\s+([^:]+):\s*(.*)$/,
+  // No brackets, dash separator (common in Android exports, optional AM/PM)
+  no_brackets_dash: /^(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)\s*-\s*([^:]+):\s*(.*)$/i,
   // System messages (no sender)
-  system: /^\[(\d{1,2}\/\d{1,2}\/\d{4}),\s*(\d{1,2}:\d{2}:\d{2})\]\s+(.*)$/,
-  system_no_brackets: /^(\d{1,2}\/\d{1,2}\/\d{4}),\s*(\d{1,2}:\d{2})\s*-\s*(.*)$/,
+  system: /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)\]\s+(.*)$/i,
+  system_no_brackets: /^(\d{1,2}\/\d{1,2}\/\d{2,4}),\s*(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)\s*-\s*(.*)$/i,
 };
 
 // Media detection patterns
@@ -95,9 +95,26 @@ const MEDIA_PATTERNS: Record<MediaType, RegExp[]> = {
  * Detect locale from first few lines
  */
 function detectLocale(lines: string[]): 'id' | 'en' {
-  const sample = lines.slice(0, 50).join(' ').toLowerCase();
+  const sampleLines = lines.slice(0, 100);
+  const sample = sampleLines.join(' ').toLowerCase();
   let idScore = 0;
   let enScore = 0;
+
+  // Check actual date parts: if part1 > 12 -> DD/MM (id), if part2 > 12 -> MM/DD (en)
+  for (const raw of sampleLines) {
+    const m = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (m) {
+      const p1 = Number(m[1]);
+      const p2 = Number(m[2]);
+      if (p1 > 12) idScore += 10;
+      if (p2 > 12) enScore += 10;
+    }
+  }
+
+  // AM/PM with 2-digit year is typically iOS/Android EN date order (M/D/YY)
+  if (/\d{1,2}:\d{2}(?::\d{2})?\s*[ap]m/i.test(sample)) {
+    enScore += 3;
+  }
 
   for (const month of INDONESIAN_MONTHS) {
     if (sample.includes(month)) idScore++;
@@ -107,8 +124,8 @@ function detectLocale(lines: string[]): 'id' | 'en' {
   }
 
   // Check for Indonesian keywords
-  if (sample.includes('bergabung') || sample.includes('ditambahkan') || sample.includes('dihapus')) idScore += 5;
-  if (sample.includes('joined') || sample.includes('added') || sample.includes('removed')) enScore += 5;
+  if (sample.includes('bergabung') || sample.includes('ditambahkan') || sample.includes('dihapus')) idScore += 2;
+  if (sample.includes('joined') || sample.includes('added') || sample.includes('removed')) enScore += 2;
 
   return idScore >= enScore ? 'id' : 'en';
 }
@@ -117,13 +134,17 @@ function detectLocale(lines: string[]): 'id' | 'en' {
  * Parse a single line into a ParsedMessage
  */
 function parseLine(line: string, lineNum: number, locale: 'id' | 'en'): ParsedMessage | ParseError | null {
-  // Try patterns in order
-  const patterns = locale === 'id'
-    ? [PATTERNS.id_bracketed, PATTERNS.no_brackets_dash, PATTERNS.system, PATTERNS.system_no_brackets]
-    : [PATTERNS.en_bracketed, PATTERNS.no_brackets_dash, PATTERNS.system, PATTERNS.system_no_brackets];
+  const cleanLine = line.replace(/[\u200e\u200f\ufeff]/g, '');
+  const patterns = [
+    PATTERNS.bracketed_ampm,
+    PATTERNS.id_bracketed,
+    PATTERNS.no_brackets_dash,
+    PATTERNS.system,
+    PATTERNS.system_no_brackets,
+  ];
 
   for (const pattern of patterns) {
-    const match = line.match(pattern);
+    const match = cleanLine.match(pattern);
     if (!match) continue;
 
     // System message (no sender)
@@ -174,7 +195,9 @@ function parseTimestamp(dateStr: string, timeStr: string, locale: 'id' | 'en'): 
   try {
     // Clean up
     dateStr = dateStr.trim();
-    timeStr = timeStr.trim().replace(/\s*[AP]M$/i, ''); // Remove AM/PM for now
+    const ampmMatch = timeStr.trim().match(/\s*([AP]M)$/i);
+    const ampm = ampmMatch ? ampmMatch[1].toUpperCase() : null;
+    timeStr = timeStr.trim().replace(/\s*[AP]M$/i, '');
 
     // Parse date: DD/MM/YYYY or MM/DD/YY
     const dateParts = dateStr.split('/').map(Number);
@@ -182,20 +205,23 @@ function parseTimestamp(dateStr: string, timeStr: string, locale: 'id' | 'en'): 
 
     let day: number, month: number, year: number;
 
-    if (locale === 'id' || dateParts[2] > 100) {
-      // DD/MM/YYYY
-      [day, month, year] = dateParts;
-    } else {
-      // MM/DD/YY
+    if (locale === 'en' || dateParts[1] > 12) {
+      // MM/DD/YY(YY)
       [month, day, year] = dateParts;
-      if (year < 100) year += 2000;
+    } else {
+      // DD/MM/YY(YY)
+      [day, month, year] = dateParts;
     }
+    if (year < 100) year += 2000;
 
     // Parse time: HH:MM:SS or HH:MM
     const timeParts = timeStr.split(':').map(Number);
-    const hours = timeParts[0] || 0;
+    let hours = timeParts[0] || 0;
     const minutes = timeParts[1] || 0;
     const seconds = timeParts[2] || 0;
+
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
 
     // Validate
     if (month < 1 || month > 12 || day < 1 || day > 31 || hours > 23 || minutes > 59) {
@@ -226,7 +252,7 @@ function detectMediaType(content: string): MediaType | undefined {
  * Main parse function
  */
 export function parseExport(content: string, options: ParseFunctionOptions = {}): ParseResult {
-  const lines = content.split('\n');
+  const lines = content.replace(/\r\n?/g, '\n').split('\n');
   const locale = options.locale === 'auto' ? detectLocale(lines) : (options.locale || 'id');
 
   const messages: ParsedMessage[] = [];
