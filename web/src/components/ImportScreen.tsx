@@ -66,7 +66,7 @@ export function ImportScreen({
               <span className="font-mono-heading font-bold text-base sm:text-lg tracking-tight text-white">
                 WHATSAPP WRAPPED
               </span>
-              <p className="text-[11px] text-slate-400">2026 Personal Chat Recap</p>
+              <p className="text-[11px] text-slate-400">Rekap Chat Pribadi 2026</p>
             </div>
           </div>
 
@@ -82,7 +82,7 @@ export function ImportScreen({
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">
               <span className="inline-flex items-center gap-2 font-mono-heading text-[11px] uppercase tracking-[0.2em] font-semibold text-emerald-300 bg-white/5 border border-white/10 px-3 py-1 rounded-full">
-                Wrapped Story &amp; Receipt
+                Kilas Balik &amp; Struk Chat
               </span>
               <h1 className="font-mono-heading text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
                 Cerita Chat Kamu, Dirangkum Jadi{' '}
@@ -219,7 +219,7 @@ export function ImportScreen({
                 Cara Export Chat
               </span>
               <span className="font-mono-heading text-[11px] text-lime-300 font-semibold">
-                PRIVACY FIRST
+                PRIVASI AMAN
               </span>
             </div>
 
@@ -249,7 +249,7 @@ export function ImportScreen({
             </ol>
 
             <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-              <span>5 Story Cards + Receipt</span>
+              <span>5 Kartu Cerita + Struk</span>
               <span className="font-mono-heading text-lime-300 font-semibold">
                 creator by : revand bieberr
               </span>

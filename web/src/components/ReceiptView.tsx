@@ -1,6 +1,6 @@
 import { ArrowLeft, Download, Printer } from 'lucide-react';
 import type { WrappedData } from '@whatsapp-wrapped/shared';
-import { computeChatCode, formatHour12 } from '../utils/chatCode';
+import { computeChatCode, formatHour24 } from '../utils/chatCode';
 import { formatDateShort, formatDecimal, formatMinutes, formatNumber } from '../utils/format';
 
 interface ReceiptViewProps {
@@ -22,23 +22,23 @@ export function ReceiptView({
   const topWord = data.content.wordCloud[0];
 
   const rows: { label: string; value: string }[] = [
-    { label: 'TOTAL MESSAGES', value: formatNumber(data.meta.totalMessages) },
-    { label: 'TOTAL WORDS', value: formatNumber(data.content.totalWords) },
-    { label: 'ACTIVE DAYS', value: `${data.volume.totalDaysActive} DAYS` },
-    { label: 'LONGEST STREAK', value: `${data.dynamics.streak.longest} DAYS` },
-    { label: 'CHAT CODE', value: chatCode.letters.join('') },
-    { label: 'ARCHETYPE', value: chatCode.archetype.toUpperCase() },
+    { label: 'TOTAL PESAN', value: formatNumber(data.meta.totalMessages) },
+    { label: 'TOTAL KATA', value: formatNumber(data.content.totalWords) },
+    { label: 'HARI AKTIF', value: `${data.volume.totalDaysActive} HARI` },
+    { label: 'STREAK TERPANJANG', value: `${data.dynamics.streak.longest} HARI` },
+    { label: 'KODE CHAT', value: chatCode.letters.join('') },
+    { label: 'ARKETIPE', value: chatCode.archetype.toUpperCase() },
     {
-      label: 'TOP YAPPER',
+      label: 'PALING AKTIF',
       value: topYapper ? `${topYapper.name.toUpperCase()} (${Math.round(topYapper.percentage)}%)` : '-',
     },
-    { label: 'PEAK HOUR', value: formatHour12(data.volume.peakHour.hour) },
-    { label: 'BUSIEST DAY', value: formatDateShort(data.volume.peakDay.date).toUpperCase() },
-    { label: 'AVG REPLY TIME', value: formatMinutes(data.dynamics.avgReplyTimeMinutes).toUpperCase() },
-    { label: 'RESPONSE RATE', value: `${formatDecimal(data.dynamics.responseRate)}%` },
-    { label: 'TOP EMOJI', value: topEmoji ? `${topEmoji.emoji} ${formatNumber(topEmoji.count)}x` : '-' },
-    { label: 'TOP WORD', value: topWord ? `"${topWord.word.toUpperCase()}" (${formatNumber(topWord.count)})` : '-' },
-    { label: 'POSITIVE VIBE', value: `${data.sentiment.positive}%` },
+    { label: 'JAM PUNCAK', value: formatHour24(data.volume.peakHour.hour) },
+    { label: 'HARI TERAMAI', value: formatDateShort(data.volume.peakDay.date).toUpperCase() },
+    { label: 'RATA-RATA BALAS', value: formatMinutes(data.dynamics.avgReplyTimeMinutes).toUpperCase() },
+    { label: 'TINGKAT BALAS', value: `${formatDecimal(data.dynamics.responseRate)}%` },
+    { label: 'EMOJI TERATAS', value: topEmoji ? `${topEmoji.emoji} ${formatNumber(topEmoji.count)}x` : '-' },
+    { label: 'KATA TERATAS', value: topWord ? `"${topWord.word.toUpperCase()}" (${formatNumber(topWord.count)})` : '-' },
+    { label: 'SENTIMEN POSITIF', value: `${data.sentiment.positive}%` },
   ];
 
   return (
@@ -77,7 +77,7 @@ export function ReceiptView({
         {/* Thermal Receipt Card */}
         <article className="bg-[#FAF8F2] text-slate-900 rounded-2xl p-6 sm:p-7 shadow-2xl font-mono-heading border border-slate-200">
           <div className="text-center space-y-1 pb-4 border-b-2 border-dashed border-slate-300">
-            <p className="text-xs tracking-[0.25em] text-slate-500">OFFICIAL CHAT RECEIPT</p>
+            <p className="text-xs tracking-[0.25em] text-slate-500">STRUK REKAP CHAT RESMI</p>
             <h1 className="text-xl font-bold tracking-tight text-slate-950">
               WHATSAPP WRAPPED {data.meta.year}
             </h1>
@@ -116,7 +116,7 @@ export function ReceiptView({
               creator by : revand bieberr
             </p>
             <p className="text-[10px] text-slate-400">
-              THANK YOU FOR CHATTING · 100% LOCAL
+              TERIMA KASIH SUDAH MENGOBROL · 100% LOKAL
             </p>
           </div>
         </article>

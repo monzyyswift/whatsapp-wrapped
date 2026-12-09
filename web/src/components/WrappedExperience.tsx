@@ -13,7 +13,7 @@ import {
 import type { WrappedData } from '@whatsapp-wrapped/shared';
 import {
   computeChatCode,
-  formatHour12,
+  formatHour24,
   getBookComparison,
   getPeakHourPersona,
 } from '../utils/chatCode';
@@ -36,27 +36,27 @@ interface WrappedExperienceProps {
 const SLIDE_META = [
   {
     id: 'chat-code',
-    label: 'Chat Code',
+    label: 'Kode Chat',
     gradient: 'from-[#163686] via-[#0F4C81] to-[#0D5D56]',
   },
   {
     id: 'top-yapper',
-    label: 'Top Yapper',
+    label: 'Paling Aktif',
     gradient: 'from-[#0D5944] via-[#0F4C5C] to-[#0B2D48]',
   },
   {
     id: 'speed-streak',
-    label: 'Speed & Streak',
+    label: 'Kecepatan & Streak',
     gradient: 'from-[#1E1B4B] via-[#312E81] to-[#0F3460]',
   },
   {
     id: 'peak-hour',
-    label: 'Peak Hour',
+    label: 'Jam Puncak',
     gradient: 'from-[#4C1D95] via-[#6D28D9] to-[#78350F]',
   },
   {
     id: 'emojis-vibe',
-    label: 'Emojis & Vibe',
+    label: 'Emoji & Momen',
     gradient: 'from-[#064E3B] via-[#0F5132] to-[#3F6212]',
   },
 ] as const;
@@ -146,7 +146,7 @@ export function WrappedExperience({
           className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 px-2.5 py-1 rounded-lg transition-colors"
         >
           <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Full Analytics</span>
+          <span>Statistik Lengkap</span>
         </button>
       </div>
 
@@ -196,7 +196,7 @@ export function WrappedExperience({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/75 hover:bg-slate-950 border border-white/15 text-xs font-semibold text-white shadow-md transition-colors"
             >
               <ReceiptText className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-              <span>Receipt</span>
+              <span>Struk</span>
             </button>
           </div>
 
@@ -211,7 +211,7 @@ export function WrappedExperience({
                 </div>
 
                 <p className="font-mono-heading text-[10px] tracking-[0.18em] uppercase text-lime-300 font-semibold pt-1">
-                  OUR {data.meta.year} CHAT CODE &mdash; WHAT&apos;S YOURS?
+                  KODE CHAT {data.meta.year} &mdash; PUNYAMU APA?
                 </p>
 
                 <h2 className="font-mono-heading text-4xl sm:text-[42px] font-bold tracking-widest text-white">
@@ -237,20 +237,20 @@ export function WrappedExperience({
                     {formatNumber(data.meta.totalMessages)}
                   </p>
                   <p className="text-[10px] tracking-wider uppercase text-amber-300 font-semibold">
-                    Messages
+                    Pesan
                   </p>
                 </div>
                 <div>
                   <p className="font-mono-heading text-base font-bold text-white">
-                    {formatHour12(data.volume.peakHour.hour)}
+                    {formatHour24(data.volume.peakHour.hour)}
                   </p>
                   <p className="text-[10px] tracking-wider uppercase text-amber-300 font-semibold">
-                    Peak Hour
+                    Jam Puncak
                   </p>
                 </div>
                 <div>
                   <p className="font-mono-heading text-base font-bold text-white">
-                    {data.dynamics.streak.longest}D
+                    {data.dynamics.streak.longest} Hari
                   </p>
                   <p className="text-[10px] tracking-wider uppercase text-amber-300 font-semibold">
                     Streak
@@ -282,19 +282,19 @@ export function WrappedExperience({
             <div className="relative z-10 space-y-5 min-h-[430px] flex flex-col justify-between">
               <div>
                 <p className="font-mono-heading text-[11px] uppercase tracking-widest text-lime-300 font-semibold">
-                  WHO CARRIES THIS CHAT?
+                  SIAPA YANG PALING RAMAI?
                 </p>
                 <h2 className="font-mono-heading text-5xl font-bold tracking-tight text-white mt-1">
                   {formatNumber(data.meta.totalMessages)}
                 </h2>
                 <p className="text-sm font-medium text-emerald-100 mt-1">
-                  messages · {getBookComparison(data.content.totalWords)}
+                  pesan · {getBookComparison(data.content.totalWords)}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-3.5">
                 <p className="font-mono-heading text-[11px] uppercase tracking-wider text-lime-300 font-semibold">
-                  TOP YAPPER: {topYapper ? `${topYapper.name.toUpperCase()} (${Math.round(topYapper.percentage)}%)` : '-'}
+                  PALING AKTIF: {topYapper ? `${topYapper.name.toUpperCase()} (${Math.round(topYapper.percentage)}%)` : '-'}
                 </p>
 
                 <div className="space-y-3">
@@ -326,9 +326,9 @@ export function WrappedExperience({
                       </div>
 
                       <p className="text-[11px] text-slate-200/80 font-mono-heading">
-                        {formatNumber(person.count)} msgs
+                        {formatNumber(person.count)} pesan
                         {person.wordCount !== undefined
-                          ? ` · ${formatNumber(person.wordCount)} words`
+                          ? ` · ${formatNumber(person.wordCount)} kata`
                           : ''}
                       </p>
                     </div>
@@ -339,25 +339,25 @@ export function WrappedExperience({
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-xl bg-white/10 border border-white/15 p-3.5">
                   <p className="font-mono-heading text-[10px] uppercase tracking-wider text-lime-300 font-semibold">
-                    ACTIVE DAYS
+                    HARI AKTIF
                   </p>
                   <p className="font-mono-heading text-xl font-bold text-white mt-0.5">
-                    {data.volume.totalDaysActive} days
+                    {data.volume.totalDaysActive} hari
                   </p>
                   <p className="text-[11px] text-slate-200/80">
-                    {formatNumber(data.content.totalWords)} words
+                    {formatNumber(data.content.totalWords)} kata
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-white/10 border border-white/15 p-3.5">
                   <p className="font-mono-heading text-[10px] uppercase tracking-wider text-lime-300 font-semibold">
-                    MEDIA &amp; VOICE
+                    MEDIA &amp; VOICE NOTE
                   </p>
                   <p className="font-mono-heading text-xl font-bold text-white mt-0.5">
                     {formatNumber(data.media.totalMedia)}
                   </p>
                   <p className="text-[11px] text-slate-200/80">
-                    {formatNumber(data.media.voiceNotes)} voice notes
+                    {formatNumber(data.media.voiceNotes)} voice note
                   </p>
                 </div>
               </div>
@@ -369,7 +369,7 @@ export function WrappedExperience({
             <div className="relative z-10 space-y-5 min-h-[430px] flex flex-col justify-between">
               <div>
                 <p className="font-mono-heading text-[11px] uppercase tracking-widest text-amber-300 font-semibold">
-                  SPEED &amp; CONSISTENCY
+                  KECEPATAN &amp; KONSISTENSI
                 </p>
                 <h2 className="font-mono-heading text-4xl sm:text-5xl font-bold text-white mt-1">
                   {formatMinutes(data.dynamics.avgReplyTimeMinutes)}
@@ -399,7 +399,7 @@ export function WrappedExperience({
 
               <div className="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-2.5">
                 <p className="font-mono-heading text-[11px] uppercase tracking-wider text-amber-300 font-semibold">
-                  HIGHLIGHTS
+                  SOROTAN UTAMA
                 </p>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-indigo-100">Balasan Tercepat</span>
@@ -428,10 +428,10 @@ export function WrappedExperience({
             <div className="relative z-10 space-y-5 min-h-[430px] flex flex-col justify-between">
               <div>
                 <p className="font-mono-heading text-[11px] uppercase tracking-widest text-amber-300 font-semibold">
-                  PEAK CHAOS HOUR
+                  JAM PALING RAMAI
                 </p>
                 <h2 className="font-mono-heading text-5xl font-bold text-white mt-1">
-                  {formatHour12(data.volume.peakHour.hour)}
+                  {formatHour24(data.volume.peakHour.hour)}
                 </h2>
                 <p className="text-lg font-bold text-white mt-1">{peakPersona.title}</p>
                 <p className="text-xs text-purple-100/85">{peakPersona.subtitle}</p>
@@ -440,12 +440,12 @@ export function WrappedExperience({
               <div className="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-3">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-mono-heading uppercase tracking-wider text-white/80 font-semibold">
-                    24-HOUR TEXTING RHYTHM
+                    RITME CHAT 24 JAM
                   </span>
                   <span className="font-mono-heading text-amber-300 font-semibold">
                     {hoveredHour !== null
-                      ? `${formatHour12(hoveredHour)}: ${formatNumber(data.volume.byHour[hoveredHour])}`
-                      : `${formatNumber(data.volume.peakHour.count)} msgs`}
+                      ? `${formatHour24(hoveredHour)}: ${formatNumber(data.volume.byHour[hoveredHour])}`
+                      : `${formatNumber(data.volume.peakHour.count)} pesan`}
                   </span>
                 </div>
 
@@ -463,7 +463,7 @@ export function WrappedExperience({
                         onMouseEnter={() => setHoveredHour(hour)}
                         onFocus={() => setHoveredHour(hour)}
                         onMouseLeave={() => setHoveredHour(null)}
-                        aria-label={`${formatHour12(hour)}: ${formatNumber(count)} pesan`}
+                        aria-label={`${formatHour24(hour)}: ${formatNumber(count)} pesan`}
                         className="flex-1 h-full flex items-end"
                       >
                         <span
@@ -482,16 +482,16 @@ export function WrappedExperience({
                 </div>
 
                 <div className="flex justify-between font-mono-heading text-[10px] text-white/70">
-                  <span>12 AM</span>
-                  <span>12 PM</span>
-                  <span>11 PM</span>
+                  <span>00:00</span>
+                  <span>12:00</span>
+                  <span>23:00</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-xl bg-white/10 border border-white/15 p-3.5">
                   <p className="font-mono-heading text-[10px] uppercase tracking-wider text-amber-300 font-semibold">
-                    BUSIEST DAY
+                    HARI TERAMAI
                   </p>
                   <p className="font-mono-heading text-base font-bold text-white mt-0.5 truncate">
                     {data.volume.peakDay.date
@@ -499,19 +499,19 @@ export function WrappedExperience({
                       : '-'}
                   </p>
                   <p className="text-[11px] text-white/75">
-                    {formatNumber(data.volume.peakDay.count)} msgs
+                    {formatNumber(data.volume.peakDay.count)} pesan
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-white/10 border border-white/15 p-3.5">
                   <p className="font-mono-heading text-[10px] uppercase tracking-wider text-amber-300 font-semibold">
-                    TOP WEEKDAY
+                    HARI FAVORIT
                   </p>
                   <p className="font-mono-heading text-base font-bold text-white mt-0.5">
                     {DAY_NAMES_SHORT[topDayIdx]}
                   </p>
                   <p className="text-[11px] text-white/75">
-                    {formatNumber(data.volume.byDayOfWeek[topDayIdx])} msgs
+                    {formatNumber(data.volume.byDayOfWeek[topDayIdx])} pesan
                   </p>
                 </div>
               </div>
@@ -523,7 +523,7 @@ export function WrappedExperience({
             <div className="relative z-10 space-y-4 min-h-[430px] flex flex-col justify-between">
               <div>
                 <p className="font-mono-heading text-[11px] uppercase tracking-widest text-amber-300 font-semibold">
-                  SIGNATURE EMOJIS &amp; MOMENTUM
+                  EMOJI ANDALAN &amp; MOMENTUM
                 </p>
                 <div className="flex items-center gap-3 mt-1">
                   <span className="text-4xl leading-none" aria-hidden="true">
@@ -560,7 +560,7 @@ export function WrappedExperience({
               <div className="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-mono-heading uppercase tracking-wider text-white/85 font-semibold">
-                    PEAK MONTH: {formatMonthLabel(peakMonth.key).toUpperCase()} ({formatNumber(peakMonth.count)})
+                    BULAN PUNCAK: {formatMonthLabel(peakMonth.key).toUpperCase()} ({formatNumber(peakMonth.count)})
                   </span>
                   {hoveredMonth && (
                     <span className="font-mono-heading text-amber-300 font-semibold">
@@ -605,11 +605,11 @@ export function WrappedExperience({
               {/* Energy breakdown */}
               <div className="rounded-xl bg-white/10 border border-white/15 p-3.5">
                 <p className="font-mono-heading text-[10px] uppercase tracking-wider text-amber-300 font-semibold">
-                  ENERGY BREAKDOWN
+                  KOMPOSISI ENERGI
                 </p>
                 <p className="text-sm font-medium text-white mt-0.5 font-mono-heading">
-                  {formatNumber(laughs)} laughs · {formatNumber(hearts)} hearts ·{' '}
-                  {formatNumber(data.content.questionCount)} questions
+                  {formatNumber(laughs)} tawa · {formatNumber(hearts)} hati ·{' '}
+                  {formatNumber(data.content.questionCount)} pertanyaan
                 </p>
               </div>
             </div>
@@ -626,7 +626,7 @@ export function WrappedExperience({
               onClick={onReset}
               className="px-3 py-1 rounded-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-mono-heading font-bold text-[10px] uppercase tracking-wider transition-colors"
             >
-              MAKE YOURS
+              BUAT PUNYAMU
             </button>
           </div>
         </div>
