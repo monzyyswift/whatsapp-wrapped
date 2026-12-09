@@ -4,6 +4,11 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./parse": "./dist/parse.js",
+    "./analyze": "./dist/analyze.js"
+  },
   "bin": {
     "whatsapp-wrapped-parse": "./dist/index.js"
   },

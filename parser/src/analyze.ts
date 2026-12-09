@@ -13,7 +13,7 @@ import type {
 } from '@whatsapp-wrapped/shared';
 import { differenceInMinutes, differenceInDays, format, startOfDay, startOfWeek, startOfMonth, isSameDay, isSameWeek, isSameMonth } from 'date-fns';
 import { id } from 'date-fns/locale';
-import franc from 'franc';
+import { franc } from 'franc';
 import emojiRegex from 'emoji-regex';
 
 // Indonesian stopwords for word cloud
@@ -124,7 +124,7 @@ function computeVolumeMetrics(messages: ParsedMessage[]) {
   for (const msg of messages) {
     const date = msg.timestamp;
     const monthKey = format(date, 'yyyy-MM');
-    const weekKey = format(date, 'yyyy-\"W\"ww');
+    const weekKey = format(date, 'yyyy-"W"ww');
     const dayKey = format(date, 'yyyy-MM-dd');
     const dayOfWeek = date.getDay();
     const hour = date.getHours();
@@ -157,12 +157,31 @@ function computeVolumeMetrics(messages: ParsedMessage[]) {
   const totalDaysActive = dayCounts.size;
   const avgMessagesPerDay = totalDaysActive > 0 ? messages.length / totalDaysActive : 0;
 
+  // Cast to tuple types
+  const byDayOfWeekTuple = byDayOfWeek as [
+    number, number, number, number, number, number, number
+  ];
+  const byHourTuple = byHour as [
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number
+  ];
+  const heatmapTuple = heatmap as [
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number]
+  ];
+
   return {
     byMonth,
     byWeek,
-    byDayOfWeek,
-    byHour,
-    heatmap,
+    byDayOfWeek: byDayOfWeekTuple,
+    byHour: byHourTuple,
+    heatmap: heatmapTuple,
     totalDaysActive,
     avgMessagesPerDay,
     peakDay,
@@ -298,7 +317,8 @@ function computeContentMetrics(messages: ParsedMessage[]) {
   let maxLen = 0;
   let minLen = Infinity;
 
-  const emojiRegex = new RegExp(emojiRegex(), 'g');
+  const emojiRegexPattern = emojiRegex();
+  const emojiRegexGlobal = new RegExp(emojiRegexPattern, 'g');
 
   for (const msg of messages) {
     if (msg.isSystem || msg.mediaType) continue;
@@ -333,7 +353,7 @@ function computeContentMetrics(messages: ParsedMessage[]) {
     }
 
     // Count emojis
-    const emojis = content.match(emojiRegex) || [];
+    const emojis = content.match(emojiRegexGlobal) || [];
     for (const emoji of emojis) {
       emojiCounts.set(emoji, (emojiCounts.get(emoji) || 0) + 1);
     }
@@ -479,9 +499,15 @@ function computeDynamicsMetrics(messages: ParsedMessage[], userName?: string) {
     ? sortedReplies[Math.floor(sortedReplies.length / 2)]
     : 0;
 
-  const replyTimeByHour = replyTimesByHour.map((sum, i) =>
+  const replyTimeByHourArr = replyTimesByHour.map((sum, i) =>
     replyTimesByHourCount[i] > 0 ? sum / replyTimesByHourCount[i] : 0
   );
+
+  const replyTimeByHourTuple = replyTimeByHourArr as [
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number
+  ];
 
   const replyTimeByContact: Record<string, number> = {};
   for (const [contact, times] of replyTimesByContact) {
@@ -517,7 +543,7 @@ function computeDynamicsMetrics(messages: ParsedMessage[], userName?: string) {
   return {
     avgReplyTimeMinutes,
     medianReplyTimeMinutes,
-    replyTimeByHour,
+    replyTimeByHour: replyTimeByHourTuple,
     replyTimeByContact,
     streak,
     responseRate,
@@ -730,7 +756,8 @@ function computeStyleMetrics(messages: ParsedMessage[]) {
   let capitalizedStart = 0;
   let totalEmojis = 0;
   let totalLength = 0;
-  const emojiRegex = new RegExp(emojiRegex(), 'g');
+  const emojiRegexPattern2 = emojiRegex();
+  const emojiRegexGlobal2 = new RegExp(emojiRegexPattern2, 'g');
   const phraseCounts = new Map<string, number>();
 
   for (const msg of userMessages) {
@@ -747,7 +774,7 @@ function computeStyleMetrics(messages: ParsedMessage[]) {
     }
 
     // Emojis
-    const emojis = content.match(emojiRegex) || [];
+    const emojis = content.match(emojiRegexGlobal2) || [];
     totalEmojis += emojis.length;
 
     // Common phrases (2-3 word sequences)
@@ -775,9 +802,9 @@ function computeStyleMetrics(messages: ParsedMessage[]) {
     return acc;
   }, { minimal: 0, standard: 0, expressive: 0 });
 
-  if (punctuationStyle.expressive > punctuationStyle.standard && punctuationStyle.expressive > punctuationStyle.minimal) {
+  if (puncCounts.expressive > puncCounts.standard && puncCounts.expressive > puncCounts.minimal) {
     punctuationStyle = 'expressive';
-  } else if (punctuationStyle.minimal > punctuationStyle.standard) {
+  } else if (puncCounts.minimal > puncCounts.standard) {
     punctuationStyle = 'minimal';
   } else {
     punctuationStyle = 'standard';

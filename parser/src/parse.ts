@@ -8,7 +8,7 @@ import type {
   ParsedMessage,
   ParseResult,
   ParseError,
-  ParseOptions,
+  ParseFunctionOptions,
   MediaType,
 } from '@whatsapp-wrapped/shared';
 import { parse as parseDate, isValid, format } from 'date-fns';
@@ -225,7 +225,7 @@ function detectMediaType(content: string): MediaType | undefined {
 /**
  * Main parse function
  */
-export function parseExport(content: string, options: ParseOptions = {}): ParseResult {
+export function parseExport(content: string, options: ParseFunctionOptions = {}): ParseResult {
   const lines = content.split('\n');
   const locale = options.locale === 'auto' ? detectLocale(lines) : (options.locale || 'id');
 

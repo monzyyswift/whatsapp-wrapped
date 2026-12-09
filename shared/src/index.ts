@@ -27,9 +27,21 @@ export interface Meta {
 export interface VolumeMetrics {
   byMonth: Record<string, number>; // "2026-01": count
   byWeek: Record<string, number>; // "2026-W01": count
-  byDayOfWeek: number[7]; // 0=Sun ... 6=Sat
-  byHour: number[24]; // 0-23
-  heatmap: number[7][24]; // [dayOfWeek][hour]
+  byDayOfWeek: [number, number, number, number, number, number, number]; // 0=Sun ... 6=Sat
+  byHour: [
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number
+  ]; // 0-23
+  heatmap: [
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number],
+    [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number]
+  ]; // [dayOfWeek][hour]
   totalDaysActive: number;
   avgMessagesPerDay: number;
   peakDay: { date: string; count: number };
@@ -104,7 +116,11 @@ export interface MediaMetrics {
 export interface DynamicsMetrics {
   avgReplyTimeMinutes: number;
   medianReplyTimeMinutes: number;
-  replyTimeByHour: number[24]; // avg minutes
+  replyTimeByHour: [
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number,
+    number, number, number, number, number, number, number, number
+  ]; // avg minutes per hour 0-23
   replyTimeByContact: Record<string, number>; // contact -> avg minutes
   streak: StreakMetrics;
   responseRate: number; // percentage of messages replied to
@@ -194,6 +210,14 @@ export interface ParseError {
   line: number;
   content: string;
   reason: string;
+}
+
+// Parser function options (internal)
+export interface ParseFunctionOptions {
+  locale?: 'id' | 'en' | 'auto';
+  timezone?: string;
+  filterYear?: number;
+  verbose?: boolean;
 }
 
 // CLI types
