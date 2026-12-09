@@ -83,10 +83,14 @@ export function StoryView({ data, onExitStory }: StoryViewProps) {
               type="button"
               onClick={() => setIndex(i)}
               aria-label={`Slide ${i + 1}: ${slide.kicker}`}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-200 ${
-                i <= index ? 'bg-[#F59E0B]' : 'bg-white/25 hover:bg-white/40'
-              }`}
-            />
+              className="flex-1 py-2 group"
+            >
+              <span
+                className={`block h-1.5 w-full rounded-full transition-colors duration-200 ${
+                  i <= index ? 'bg-[#F59E0B]' : 'bg-white/25 group-hover:bg-white/40'
+                }`}
+              />
+            </button>
           ))}
         </div>
 

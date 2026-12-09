@@ -12,6 +12,17 @@ export default defineConfig({
       '@whatsapp-wrapped/parser/analyze': resolve(__dirname, '../parser/src/analyze.ts'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          icons: ['lucide-react'],
+          parser: ['date-fns', 'franc', 'emoji-regex'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     open: false,
