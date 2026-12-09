@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  LayoutDashboard,
   Presentation,
   Download,
   RotateCcw,
@@ -14,13 +13,13 @@ import { VolumeSection } from './VolumeSection';
 import { PeopleSection } from './PeopleSection';
 import { ContentSection } from './ContentSection';
 import { MomentsSection } from './MomentsSection';
-import { StoryView } from './StoryView';
 
 interface DashboardProps {
   data: WrappedData;
   sourceLabel: string | null;
   parseWarnings: number;
   onExportJson: () => void;
+  onBackToStory: () => void;
   onReset: () => void;
 }
 
@@ -31,9 +30,9 @@ export function Dashboard({
   sourceLabel,
   parseWarnings,
   onExportJson,
+  onBackToStory,
   onReset,
 }: DashboardProps) {
-  const [mode, setMode] = useState<'dashboard' | 'story'>('dashboard');
   const [sectionFilter, setSectionFilter] = useState<SectionFilter>('all');
 
   const filterTabs: { id: SectionFilter; label: string }[] = [
@@ -72,32 +71,14 @@ export function Dashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => setMode('dashboard')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-150 ${
-                  mode === 'dashboard'
-                    ? 'bg-white text-[#1E40AF] shadow-sm'
-                    : 'text-slate-600 hover:text-[#1E3A8A]'
-                }`}
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Dashboard</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('story')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors duration-150 ${
-                  mode === 'story'
-                    ? 'bg-white text-[#1E40AF] shadow-sm'
-                    : 'text-slate-600 hover:text-[#1E3A8A]'
-                }`}
-              >
-                <Presentation className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Story</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onBackToStory}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#1E3A8A] transition-colors duration-150"
+            >
+              <Presentation className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Wrapped Story</span>
+            </button>
 
             <button
               type="button"
@@ -131,51 +112,47 @@ export function Dashboard({
         </div>
       )}
 
-      {mode === 'story' ? (
-        <StoryView data={data} onExitStory={() => setMode('dashboard')} />
-      ) : (
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
-          <div className="flex flex-wrap items-center gap-2" role="navigation" aria-label="Filter bagian dashboard">
-            {filterTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSectionFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 ${
-                  sectionFilter === tab.id
-                    ? 'bg-[#1E40AF] text-white'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:border-[#3B82F6] hover:text-[#1E3A8A]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+        <div className="flex flex-wrap items-center gap-2" role="navigation" aria-label="Filter bagian dashboard">
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSectionFilter(tab.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 ${
+                sectionFilter === tab.id
+                  ? 'bg-[#1E40AF] text-white'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:border-[#3B82F6] hover:text-[#1E3A8A]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-          <KpiStrip data={data} />
+        <KpiStrip data={data} />
 
-          {(sectionFilter === 'all' || sectionFilter === 'volume') && (
-            <VolumeSection volume={data.volume} />
-          )}
+        {(sectionFilter === 'all' || sectionFilter === 'volume') && (
+          <VolumeSection volume={data.volume} />
+        )}
 
-          {(sectionFilter === 'all' || sectionFilter === 'people') && (
-            <PeopleSection people={data.people} dynamics={data.dynamics} />
-          )}
+        {(sectionFilter === 'all' || sectionFilter === 'people') && (
+          <PeopleSection people={data.people} dynamics={data.dynamics} />
+        )}
 
-          {(sectionFilter === 'all' || sectionFilter === 'content') && (
-            <ContentSection
-              content={data.content}
-              media={data.media}
-              sentiment={data.sentiment}
-              style={data.style}
-            />
-          )}
+        {(sectionFilter === 'all' || sectionFilter === 'content') && (
+          <ContentSection
+            content={data.content}
+            media={data.media}
+            sentiment={data.sentiment}
+            style={data.style}
+          />
+        )}
 
-          {(sectionFilter === 'all' || sectionFilter === 'moments') && (
-            <MomentsSection moments={data.moments} />
-          )}
-        </main>
-      )}
+        {(sectionFilter === 'all' || sectionFilter === 'moments') && (
+          <MomentsSection moments={data.moments} />
+        )}
+      </main>
     </div>
   );
 }

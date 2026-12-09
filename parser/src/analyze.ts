@@ -199,23 +199,25 @@ function computePeopleMetrics(messages: ParsedMessage[], userName?: string): {
 } {
   const contactStats = new Map<string, {
     count: number;
+    wordCount: number;
     isGroup: boolean;
     replyTimes: number[];
     messages: ParsedMessage[];
   }>();
 
-  // Group messages by contact
+  // Group messages by contact (including userName so 1-on-1 Top Yapper comparison works)
   for (const msg of messages) {
-    if (msg.sender === userName) continue; // Skip own messages for contact stats
-
     const existing = contactStats.get(msg.sender) || {
       count: 0,
+      wordCount: 0,
       isGroup: msg.sender.includes('Grup') || msg.sender.includes('Group') || msg.sender.startsWith('👥'),
       replyTimes: [],
       messages: [],
     };
 
     existing.count++;
+    const words = msg.content.trim() ? msg.content.trim().split(/\s+/).length : 0;
+    existing.wordCount += words;
     existing.messages.push(msg);
     contactStats.set(msg.sender, existing);
   }
@@ -249,6 +251,7 @@ function computePeopleMetrics(messages: ParsedMessage[], userName?: string): {
     contactStatsArray.push({
       name,
       count: data.count,
+      wordCount: data.wordCount,
       percentage: (data.count / messages.length) * 100,
       avgReplyTimeMin: avgReply,
       isGroup: data.isGroup,
@@ -311,6 +314,22 @@ function computeContentMetrics(messages: ParsedMessage[]) {
   let questionCount = 0;
   let exclamationCount = 0;
   let urlCount = 0;
+  let laughsCount = 0;
+  let heartsCount = 0;
+  let doubleTextCount = 0;
+
+  for (let i = 1; i < messages.length; i++) {
+    const prev = messages[i - 1];
+    const curr = messages[i];
+    if (
+      prev.sender === curr.sender &&
+      !prev.isSystem &&
+      !curr.isSystem &&
+      differenceInMinutes(curr.timestamp, prev.timestamp) <= 10
+    ) {
+      doubleTextCount++;
+    }
+  }
 
   let longestMsg: MessageRef | null = null;
   let shortestMsg: MessageRef | null = null;
@@ -375,6 +394,10 @@ function computeContentMetrics(messages: ParsedMessage[]) {
     if (content.includes('?')) questionCount++;
     if (content.includes('!')) exclamationCount++;
 
+    // Laughs & hearts
+    if (/(haha|hehe|hihi|wkwk|kwkw|lol|lmao|😂|🤣)/i.test(content)) laughsCount++;
+    if (/(❤️|♥️|💕|💖|💗|😍|🥰|🫶|\blove\b|\bsayang\b)/i.test(content)) heartsCount++;
+
     // URL count
     const urls = content.match(/https?:\/\/[^\s]+/g) || [];
     urlCount += urls.length;
@@ -398,6 +421,7 @@ function computeContentMetrics(messages: ParsedMessage[]) {
 
   const avgMessageLength = messages.length > 0 ? totalChars / messages.length : 0;
   const avgWordsPerMessage = messages.length > 0 ? totalWords / messages.length : 0;
+  const doubleTextRatio = messages.length > 1 ? doubleTextCount / (messages.length - 1) : 0;
 
   return {
     wordCloud,
@@ -405,6 +429,9 @@ function computeContentMetrics(messages: ParsedMessage[]) {
     languages: Object.fromEntries(languageCounts),
     avgMessageLength,
     avgWordsPerMessage,
+    doubleTextRatio,
+    laughsCount,
+    heartsCount,
     longestMessage: longestMsg || { timestamp: '', content: '' },
     shortestMessage: shortestMsg || { timestamp: '', content: '' },
     totalWords,

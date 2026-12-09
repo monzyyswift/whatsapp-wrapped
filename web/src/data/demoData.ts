@@ -50,11 +50,11 @@ export const DEMO_WRAPPED_DATA: WrappedData = {
   },
   people: {
     topPersonal: [
-      { name: 'Nadia', count: 9420, percentage: 33.1, avgReplyTimeMin: 3.4, isGroup: false },
-      { name: 'Raka', count: 4860, percentage: 17.1, avgReplyTimeMin: 7.2, isGroup: false },
-      { name: 'Bima', count: 2940, percentage: 10.3, avgReplyTimeMin: 12.8, isGroup: false },
-      { name: 'Ibu', count: 2150, percentage: 7.6, avgReplyTimeMin: 18.5, isGroup: false },
-      { name: 'Salsa', count: 1620, percentage: 5.7, avgReplyTimeMin: 15.1, isGroup: false },
+      { name: 'Anda', count: 8013, wordCount: 45950, percentage: 57.1, avgReplyTimeMin: 3.1, isGroup: false },
+      { name: 'Nadia', count: 6013, wordCount: 34815, percentage: 42.9, avgReplyTimeMin: 3.4, isGroup: false },
+      { name: 'Raka', count: 4860, wordCount: 28100, percentage: 17.1, avgReplyTimeMin: 7.2, isGroup: false },
+      { name: 'Bima', count: 2940, wordCount: 16200, percentage: 10.3, avgReplyTimeMin: 12.8, isGroup: false },
+      { name: 'Ibu', count: 2150, wordCount: 12900, percentage: 7.6, avgReplyTimeMin: 18.5, isGroup: false },
     ],
     topGroups: [
       { name: 'Grup Kantor', count: 4180, percentage: 14.7, avgReplyTimeMin: 22.4, isGroup: true },
@@ -98,6 +98,9 @@ export const DEMO_WRAPPED_DATA: WrappedData = {
     languages: { ind: 21400, eng: 5400, und: 1670 },
     avgMessageLength: 38.4,
     avgWordsPerMessage: 6.8,
+    doubleTextRatio: 0.44,
+    laughsCount: 279,
+    heartsCount: 513,
     longestMessage: {
       timestamp: '2026-05-14T14:22:00.000Z',
       content: 'Ringkasan retro sprint Q2: fokus utama kita di kuartal depan adalah mempercepat waktu loading dashboard, merapikan pipeline export CSV, dan memastikan semua komponen mobile responsif tanpa horizontal scroll.',

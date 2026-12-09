@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import type { WrappedData } from '@whatsapp-wrapped/shared';
+import type { ParsedMessage, WrappedData } from '@whatsapp-wrapped/shared';
 import { parseExport } from '@whatsapp-wrapped/parser/parse';
 import { analyzeMessages } from '@whatsapp-wrapped/parser/analyze';
 import { DEMO_WRAPPED_DATA } from '../data/demoData';
@@ -26,20 +26,23 @@ export function useWrappedLoader() {
     parseWarnings: 0,
   });
 
-  const loadFile = useCallback(async (file: File, options: LoaderOptions) => {
+  const loadFiles = useCallback(async (fileList: FileList | File[], options: LoaderOptions) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const text = await file.text();
-
-      if (file.name.toLowerCase().endsWith('.json')) {
+      // Single JSON file mode
+      if (files.length === 1 && files[0].name.toLowerCase().endsWith('.json')) {
+        const text = await files[0].text();
         const parsed = JSON.parse(text) as WrappedData;
         if (!parsed?.meta || !parsed?.volume || !parsed?.people) {
           throw new Error('File JSON tidak sesuai skema WhatsApp Wrapped.');
         }
         setState({
           data: parsed,
-          sourceLabel: file.name,
+          sourceLabel: files[0].name,
           isLoading: false,
           error: null,
           parseWarnings: 0,
@@ -47,24 +50,44 @@ export function useWrappedLoader() {
         return;
       }
 
-      const result = parseExport(text, {
-        locale: options.locale,
-        filterYear: options.filterYear,
-      });
+      // One or multiple .txt WhatsApp export files
+      const allMessages: ParsedMessage[] = [];
+      let totalWarnings = 0;
+      let detectedUserName: string | undefined;
 
-      if (result.messages.length === 0) {
+      for (const file of files) {
+        const text = await file.text();
+        const result = parseExport(text, {
+          locale: options.locale,
+          filterYear: options.filterYear,
+        });
+        allMessages.push(...result.messages);
+        totalWarnings += result.errors.length;
+        if (!detectedUserName && result.userName) {
+          detectedUserName = result.userName;
+        }
+      }
+
+      if (allMessages.length === 0) {
         throw new Error(
           'Tidak ada pesan yang berhasil dibaca. Pastikan file adalah export chat WhatsApp (.txt) atau periksa filter tahun.'
         );
       }
 
-      const analyzed = analyzeMessages(result.messages, result.userName);
+      allMessages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+      const analyzed = analyzeMessages(allMessages, detectedUserName);
+
+      const label =
+        files.length === 1
+          ? files[0].name
+          : `${files.length} file chat digabung`;
+
       setState({
         data: analyzed,
-        sourceLabel: file.name,
+        sourceLabel: label,
         isLoading: false,
         error: null,
-        parseWarnings: result.errors.length,
+        parseWarnings: totalWarnings,
       });
     } catch (err) {
       setState((prev) => ({
@@ -110,7 +133,7 @@ export function useWrappedLoader() {
 
   return {
     ...state,
-    loadFile,
+    loadFiles,
     loadDemo,
     reset,
     exportJson,

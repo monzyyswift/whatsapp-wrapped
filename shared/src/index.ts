@@ -60,6 +60,7 @@ export interface PeopleMetrics {
 export interface ContactStat {
   name: string;
   count: number;
+  wordCount?: number;
   percentage: number; // of total messages
   avgReplyTimeMin?: number;
   isGroup: boolean;
@@ -78,6 +79,9 @@ export interface ContentMetrics {
   languages: Record<string, number>; // lang code -> count
   avgMessageLength: number; // characters
   avgWordsPerMessage: number;
+  doubleTextRatio?: number; // 0-1, ratio of consecutive messages by same sender
+  laughsCount?: number;
+  heartsCount?: number;
   longestMessage: MessageRef;
   shortestMessage: MessageRef;
   totalWords: number;
